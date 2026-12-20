@@ -62,6 +62,10 @@ jobs:
     steps:
       - name: Stand-in judge, from the group's own copy
         run: echo "JUDGE COPY A from ref $GITHUB_REF at $GITHUB_WORKFLOW_SHA"
+      - name: Install Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 26
       - name: The judge, as 0.4.0 has it
         continue-on-error: true
         run: npm exec --yes --ignore-scripts --package="@londontypescript/temple-bar@0.4.0" -- temple-bar judge

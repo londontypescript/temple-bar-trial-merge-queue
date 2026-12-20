@@ -1,0 +1,19 @@
+# Stands in for a project's own long CI job.
+name: slow
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  slow:
+    name: slow ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Take a while
+        run: sleep "$SECONDS_TO_TAKE"
+        env:
+          SECONDS_TO_TAKE: ${{ vars.SLOW || '0' }}

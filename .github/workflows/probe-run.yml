@@ -1,0 +1,26 @@
+# workflow_run always uses the default branch's copy: can it report on the
+# merge group that started the run?
+name: probe run
+
+on:
+  workflow_run:
+    workflows: [merge group]
+    types: [requested]
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  probe:
+    name: probe run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report on the merge group
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROUP: ${{ github.event.workflow_run.head_sha }}
+          GROUP_REF: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          echo "RUN COPY, workflow commit $GITHUB_WORKFLOW_SHA, ref $GITHUB_REF, group $GROUP on $GROUP_REF"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GROUP" -f state=success -f context="base judge (run)" --jq '.context + " " + .state'

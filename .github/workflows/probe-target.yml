@@ -1,0 +1,34 @@
+# Which copy runs when a pull request joins or leaves the queue, and whether
+# it can report on the merge group's commit.
+name: probe target
+
+on:
+  pull_request_target:
+    types: [enqueued, dequeued]
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  probe:
+    name: probe target
+    runs-on: ubuntu-latest
+    steps:
+      - name: The event
+        run: |
+          echo "BASE COPY, workflow commit $GITHUB_WORKFLOW_SHA, ref $GITHUB_REF"
+          jq '{action, reason, number, title: .pull_request.title, head: .pull_request.head.sha, base: .pull_request.base.sha}' "$GITHUB_EVENT_PATH"
+      - name: Report on the merge group
+        if: github.event.action == 'enqueued'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.number }}
+        run: |
+          for _ in $(seq 1 24); do
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/gh-readonly-queue/main/pr-$NUMBER-" --jq '.[0].object.sha // empty')
+            [ -n "$sha" ] && break
+            sleep 5
+          done
+          echo "group commit: ${sha:-none}"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" -f state=success -f context="base judge (target)" --jq '.context + " " + .state'
