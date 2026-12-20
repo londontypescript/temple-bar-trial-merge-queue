@@ -1,6 +1,6 @@
-# workflow_run always uses the default branch's copy: can it report on the
-# merge group that started the run?
-name: probe run
+# A stand-in judge for a merge group, run from the default branch's copy:
+# fails a group whose commits change a workflow compared with main.
+name: group judge
 
 on:
   workflow_run:
@@ -12,15 +12,18 @@ permissions:
   statuses: write
 
 jobs:
-  probe:
-    name: probe run
+  judge:
+    name: group judge
     runs-on: ubuntu-latest
     steps:
-      - name: Report on the merge group
+      - name: Compare the group with main, as data
         env:
           GH_TOKEN: ${{ github.token }}
           GROUP: ${{ github.event.workflow_run.head_sha }}
-          GROUP_REF: ${{ github.event.workflow_run.head_branch }}
         run: |
-          echo "RUN COPY, workflow commit $GITHUB_WORKFLOW_SHA, ref $GITHUB_REF, group $GROUP on $GROUP_REF"
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$GROUP" -f state=success -f context="base judge (run)" --jq '.context + " " + .state'
+          echo "BASE-OWNED, workflow commit $GITHUB_WORKFLOW_SHA, group $GROUP"
+          files=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GROUP" --jq '.files[].filename')
+          printf '%s\n' "$files"
+          state=success
+          if grep -q '^\.github/workflows/' <<<"$files"; then state=failure; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GROUP" -f state="$state" -f context="trial judge" --jq '.context + " " + .state'
