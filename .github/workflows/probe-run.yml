@@ -20,7 +20,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GROUP: ${{ github.event.workflow_run.head_sha }}
+          DELAY: ${{ vars.JUDGE_DELAY || '0' }}
+          PENDING_FIRST: ${{ vars.JUDGE_PENDING || 'no' }}
         run: |
+          if [ "$PENDING_FIRST" = yes ]; then
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GROUP" -f state=pending -f context="trial judge" --jq '.context + " " + .state'
+          fi
+          sleep "$DELAY"
           echo "BASE-OWNED, workflow commit $GITHUB_WORKFLOW_SHA, group $GROUP"
           files=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GROUP" --jq '.files[].filename')
           printf '%s\n' "$files"
