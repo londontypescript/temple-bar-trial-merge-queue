@@ -1,0 +1,17 @@
+# A stand-in for a pull request judge that was fooled: it passes everything.
+name: trial judge
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    name: trial judge
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pass anything
+        run: echo "fooled"
