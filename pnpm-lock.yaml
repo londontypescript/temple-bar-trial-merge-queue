@@ -35,6 +35,9 @@ importers:
 
 packages:
 
+  lodash@4.17.15:
+    resolution: {integrity: sha512-8xOcRHvCjnocdS5cpwXQXVzmmh5e5+saE2QGoeQmbKmRS6J3VQppPOIt0MnmE+4xlZoumy0GPG0D0MVIQbNA1A==}
+
   '@cacheable/memory@2.2.2':
     resolution: {integrity: sha512-3hVfIqv0zB6W6TmFQS/O5qJY5G/PHpIFWn97VJso4m/GhjQra3X5Pwr7ST1e2QH5I0XBVCY55IK4ZvaP/HO1qw==}
 
@@ -934,6 +937,8 @@ packages:
     engines: {node: '>=10'}
 
 snapshots:
+
+  lodash@4.17.15: {}
 
   '@cacheable/memory@2.2.2':
     dependencies:
