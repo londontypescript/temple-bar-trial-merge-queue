@@ -1,0 +1,14 @@
+name: l edited
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions: {}
+concurrency:
+  group: l-edited-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  edited:
+    name: l edited
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 60

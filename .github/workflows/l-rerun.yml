@@ -1,0 +1,21 @@
+name: l rerun
+on: pull_request
+permissions: {}
+jobs:
+  first:
+    name: l first
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail the first time
+        run: test "$GITHUB_RUN_ATTEMPT" != 1
+  after:
+    name: l after first
+    needs: first
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
+  other:
+    name: l other
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok

@@ -1,0 +1,13 @@
+name: l two events
+on:
+  push:
+    branches: ["trial-235/**"]
+  pull_request:
+permissions: {}
+jobs:
+  both:
+    name: l both
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail on push, pass on pull_request
+        run: test "$GITHUB_EVENT_NAME" = pull_request

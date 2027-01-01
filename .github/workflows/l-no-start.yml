@@ -1,0 +1,6 @@
+name: l no start
+on: pull_request
+permissions: {}
+jobs:
+  missing:
+    uses: ./.github/workflows/l-not-there.yml
